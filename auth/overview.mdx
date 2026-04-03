@@ -1,0 +1,80 @@
+---
+title: "Authentication overview"
+description: "Learn how FitWave uses HTTP session-based authentication, the two available roles, and how to include credentials in cross-origin requests."
+---
+
+FitWave uses **HTTP session-based authentication**. When you log in or register successfully, the server creates a session and sends a `JSESSIONID` cookie to your client. You must include that cookie on every subsequent request that requires authentication.
+
+## How sessions work
+
+<Note>
+  No JWTs or API keys are involved. Authentication state is stored entirely on the server and identified by the session cookie.
+</Note>
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Server
+
+    Client->>Server: POST /api/auth/user-auth (email + password)
+    Server-->>Client: 200 OK + Set-Cookie: JSESSIONID=abc123
+    Client->>Server: GET /api/auth/me (Cookie: JSESSIONID=abc123)
+    Server-->>Client: 200 OK + UserResponseDto
+    Client->>Server: POST /api/auth/logout (Cookie: JSESSIONID=abc123)
+    Server-->>Client: 200 OK (session invalidated)
+```
+
+1. You send your credentials to `/api/auth/user-auth` (or create an account via `/api/auth/user-register`).
+2. The server validates your credentials, creates a session, and returns a `Set-Cookie: JSESSIONID=<token>` header.
+3. Your client stores that cookie and includes it automatically on future requests (browsers do this by default).
+4. The server looks up the session on each request to identify you.
+5. When you call `/api/auth/logout`, the server invalidates the session.
+
+## Cross-origin requests
+
+FitWave's CORS configuration allows requests from `http://localhost:4200` with `allowCredentials: true`. If you are making requests from a browser to a different origin, you must include credentials explicitly.
+
+<Warning>
+  Without `credentials: "include"` (fetch) or `withCredentials: true` (axios), the browser will not send the session cookie and every protected request will fail.
+</Warning>
+
+<CodeGroup>
+
+```javascript fetch
+fetch("http://localhost:8080/api/auth/me", {
+  credentials: "include",
+});
+```
+
+```javascript axios
+axios.get("http://localhost:8080/api/auth/me", {
+  withCredentials: true,
+});
+```
+
+</CodeGroup>
+
+## Available roles
+
+Every user is assigned one or more roles at registration time. Roles control access to protected resources.
+
+| Role    | Description                                      |
+| ------- | ------------------------------------------------ |
+| `USER`  | Standard gym member role.                        |
+| `ADMIN` | Gym administrator role.                          |
+
+You specify roles in the `roles` array when registering. Valid values are `"USER"` and `"ADMIN"`.
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="Register a user" icon="user-plus" href="/auth/register">
+    Create a new account with email, password, and roles.
+  </Card>
+  <Card title="Log in" icon="lock-open" href="/auth/login">
+    Authenticate and receive a session cookie.
+  </Card>
+  <Card title="Managing sessions" icon="cookie" href="/auth/session">
+    Check your current session and log out.
+  </Card>
+</CardGroup>

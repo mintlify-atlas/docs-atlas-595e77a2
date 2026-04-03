@@ -1,0 +1,47 @@
+---
+title: 'Delete trainer'
+description: 'Permanently delete a trainer record by their ID.'
+---
+
+`DELETE /api/trainers/{id}`
+
+Deletes the trainer with the given ID. A successful deletion returns `204 No Content` with no response body.
+
+<Warning>
+  This action is permanent and cannot be undone. Ensure you have the correct trainer ID before proceeding.
+</Warning>
+
+## Path parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the trainer to delete.
+</ParamField>
+
+<Note>
+  If no trainer exists with the specified ID, the server returns a `500` error. Verify that the ID is correct before calling this endpoint.
+</Note>
+
+## Example
+
+```bash cURL
+curl -X DELETE http://localhost:8080/api/trainers/1
+```
+
+## Response examples
+
+<CodeGroup>
+
+```bash 204 No Content
+# No response body is returned on success.
+```
+
+```json 500 Not found
+{
+  "timestamp": "2026-04-03T10:00:00.000+00:00",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "Trainer not found"
+}
+```
+
+</CodeGroup>

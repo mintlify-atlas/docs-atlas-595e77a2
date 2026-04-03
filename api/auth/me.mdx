@@ -1,0 +1,88 @@
+---
+title: "Get current user"
+description: "Retrieve the authenticated user from the active session"
+---
+
+<Badge color="green" size="md" shape="rounded">GET</Badge> `/api/auth/me`
+
+Returns the user associated with the current session. You must have an active session to call this endpoint.
+
+## Authentication
+
+<Info>
+  This endpoint requires an active session. Include the `JSESSIONID` cookie obtained from [logging in](/api/auth/login) or [registering](/api/auth/register) with each request.
+</Info>
+
+## Response fields
+
+<ResponseField name="id" type="number">
+  The unique identifier for the authenticated user.
+</ResponseField>
+
+<ResponseField name="firstName" type="string">
+  The user's first name.
+</ResponseField>
+
+<ResponseField name="lastName" type="string">
+  The user's last name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's email address.
+</ResponseField>
+
+<ResponseField name="roles" type="string[]">
+  The roles assigned to the user.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string | null">
+  The date the account was created.
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string | null">
+  The date the account was last updated.
+</ResponseField>
+
+<ResponseField name="enabled" type="boolean">
+  Whether the user account is active.
+</ResponseField>
+
+## Session behavior
+
+<Note>
+  This endpoint reads the user directly from the active session. It does not issue a new session or modify the existing one.
+</Note>
+
+## Examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET http://localhost:8080/api/auth/me \
+  -b cookie.txt
+```
+
+</CodeGroup>
+
+### Success response
+
+```json 200 OK
+{
+  "id": 1,
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane@example.com",
+  "roles": ["USER"],
+  "createdAt": "2026-01-15T10:30:00",
+  "updatedAt": "2026-01-15T10:30:00",
+  "enabled": true
+}
+```
+
+### Error responses
+
+```json 401 Unauthorized — no active session
+{
+  "error": "Unauthorized"
+}
+```

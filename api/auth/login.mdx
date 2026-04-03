@@ -1,0 +1,109 @@
+---
+title: "Log in"
+description: "Authenticate with email and password"
+---
+
+<Badge color="blue" size="md" shape="rounded">POST</Badge> `/api/auth/user-auth`
+
+Authenticate a user with their email and password. On success, the existing session is invalidated, a new session is created, and a `JSESSIONID` cookie is set.
+
+## Request body
+
+<ParamField body="email" type="string" required>
+  The email address associated with the user account.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The user's password.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="id" type="number">
+  The unique identifier for the authenticated user.
+</ResponseField>
+
+<ResponseField name="firstName" type="string">
+  The user's first name.
+</ResponseField>
+
+<ResponseField name="lastName" type="string">
+  The user's last name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's email address.
+</ResponseField>
+
+<ResponseField name="roles" type="string[]">
+  The roles assigned to the user, as stored in the database.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string | null">
+  The date the account was created.
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string | null">
+  The date the account was last updated.
+</ResponseField>
+
+<ResponseField name="enabled" type="boolean">
+  Whether the user account is active.
+</ResponseField>
+
+## Session behavior
+
+<Note>
+  Any existing session is invalidated before a new one is created. The response sets a `JSESSIONID` cookie that you must include in subsequent authenticated requests.
+</Note>
+
+## Examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST http://localhost:8080/api/auth/user-auth \
+  -H "Content-Type: application/json" \
+  -c cookie.txt \
+  -d '{
+    "email": "jane@example.com",
+    "password": "s3cur3P@ssword"
+  }'
+```
+
+</CodeGroup>
+
+### Success response
+
+```json 200 OK
+{
+  "id": 1,
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane@example.com",
+  "roles": ["USER"],
+  "createdAt": "2026-01-15T10:30:00",
+  "updatedAt": "2026-01-15T10:30:00",
+  "enabled": true
+}
+```
+
+### Error responses
+
+```json 404 Not Found — email not found
+{
+  "error": "User not found"
+}
+```
+
+```json 403 Forbidden — account disabled
+{
+  "error": "User account is disabled"
+}
+```
+
+```json 400 Bad Request — wrong password
+{
+  "error": "Invalid password"
+}
+```

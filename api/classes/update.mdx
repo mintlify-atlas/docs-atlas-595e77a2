@@ -1,0 +1,97 @@
+---
+title: 'Update gym class'
+description: 'Update the details of an existing gym class.'
+---
+
+## Endpoint
+
+`PUT /api/classes/{id}`
+
+## Path parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the gym class to update.
+</ParamField>
+
+## Request body
+
+<ParamField body="title" type="string" required>
+  The updated name of the gym class. Cannot be null or empty.
+</ParamField>
+
+<ParamField body="description" type="string">
+  The updated description of the class. Maximum 1000 characters.
+</ParamField>
+
+<ParamField body="difficulty" type="string">
+  The updated difficulty level. Must be one of `"Beginner"`, `"Intermediate"`, or `"Advanced"`.
+</ParamField>
+
+<ParamField body="trainerId" type="number">
+  The ID of the trainer to assign. If the value differs from the current `trainerId`, the new trainer is fetched from the database. If the value is the same as the current `trainerId`, the trainer assignment is not changed.
+</ParamField>
+
+<Note>
+  You do not include `id` in the request body — the class to update is identified by the path parameter.
+</Note>
+
+## Response fields
+
+<ResponseField name="id" type="number" required>
+  The unique identifier of the updated gym class.
+</ResponseField>
+
+<ResponseField name="title" type="string" required>
+  The updated name of the gym class.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  The updated description of the class.
+</ResponseField>
+
+<ResponseField name="difficulty" type="string">
+  The updated difficulty level of the class.
+</ResponseField>
+
+<ResponseField name="trainerId" type="number">
+  The ID of the assigned trainer after the update. May be `null`.
+</ResponseField>
+
+<ResponseField name="trainerName" type="string">
+  The full name of the assigned trainer after the update. May be `null`.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X PUT http://localhost:8080/api/classes/1 \
+  -H "Content-Type: application/json" \
+  -b cookie.txt \
+  -d '{
+    "title": "Morning Yoga Flow — Extended",
+    "description": "A 75-minute vinyasa session covering breath work, flow sequences, and cool-down stretches.",
+    "difficulty": "Intermediate",
+    "trainerId": 3
+  }'
+```
+
+</CodeGroup>
+
+## Response examples
+
+<CodeGroup>
+
+```json 200 OK
+{
+  "id": 1,
+  "title": "Morning Yoga Flow — Extended",
+  "description": "A 75-minute vinyasa session covering breath work, flow sequences, and cool-down stretches.",
+  "difficulty": "Intermediate",
+  "trainerId": 3,
+  "trainerName": "Sofia Reyes"
+}
+```
+
+</CodeGroup>

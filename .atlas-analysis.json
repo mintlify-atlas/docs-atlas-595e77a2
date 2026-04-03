@@ -1,0 +1,79 @@
+{
+  "projectType": "api-service",
+  "projectName": "FitWave Gym API",
+  "projectDescription": "A Spring Boot REST API backend for a gym management platform, providing endpoints to manage trainers, gym classes, and user authentication with session-based security.",
+  "theme": "luma",
+  "primaryColor": "#2563EB",
+  "lightColor": "#DBEAFE",
+  "darkColor": "#1E3A8A",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "configuration"]
+          },
+          {
+            "group": "Authentication",
+            "pages": ["auth/overview", "auth/register", "auth/login", "auth/session"]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": ["concepts/data-model", "concepts/roles", "concepts/cors"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Authentication",
+            "pages": ["api/auth/register", "api/auth/login", "api/auth/me", "api/auth/logout"]
+          },
+          {
+            "group": "Trainers",
+            "pages": ["api/trainers/list", "api/trainers/get", "api/trainers/create", "api/trainers/update", "api/trainers/delete"]
+          },
+          {
+            "group": "Gym Classes",
+            "pages": ["api/classes/list", "api/classes/get", "api/classes/create", "api/classes/update", "api/classes/delete"]
+          },
+          {
+            "group": "Users",
+            "pages": ["api/users/list", "api/users/get", "api/users/disable"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Session-based authentication with BCrypt password hashing",
+    "Full CRUD for gym classes with difficulty levels (Beginner, Intermediate, Advanced)",
+    "Full CRUD for trainers with specialty and bio fields",
+    "Role-based access control with USER and ADMIN roles",
+    "CORS support configured for Angular frontends",
+    "PostgreSQL persistence with Spring Data JPA",
+    "User management with enable/disable functionality"
+  ],
+  "publicApiSurface": [
+    "POST /api/auth/user-register",
+    "POST /api/auth/user-auth",
+    "GET /api/auth/me",
+    "POST /api/auth/logout",
+    "GET /api/classes",
+    "GET /api/classes/{id}",
+    "POST /api/classes",
+    "PUT /api/classes/{id}",
+    "DELETE /api/classes/{id}",
+    "GET /api/trainers",
+    "GET /api/trainers/{id}",
+    "POST /api/trainers",
+    "PUT /api/trainers/{id}",
+    "DELETE /api/trainers/{id}",
+    "GET /api/user",
+    "GET /api/user/{email}",
+    "PUT /api/user/disable-user/{email}"
+  ]
+}

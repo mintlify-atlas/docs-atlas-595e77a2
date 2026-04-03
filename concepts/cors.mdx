@@ -1,0 +1,121 @@
+---
+title: "CORS and sessions"
+description: "How the FitWave API handles cross-origin requests, why credentials must be included, and how to configure your frontend client correctly."
+---
+
+The FitWave API is configured to accept cross-origin requests from Angular frontends running on `http://localhost:4200`. This page explains the CORS policy, why credentials are required, and how to configure your HTTP client to work correctly.
+
+## CORS configuration
+
+The API applies the following CORS policy to all endpoints (`/**`):
+
+| Setting | Value |
+|---|---|
+| Allowed origins | `http://localhost:4200` |
+| Allowed methods | `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS` |
+| Allowed headers | All (`*`) |
+| Allow credentials | `true` |
+
+<Note>
+  For production deployments, update the allowed origin in `WebConfig.java` to match your frontend's actual URL. Leaving it set to `localhost` in production will block all cross-origin requests from real users.
+</Note>
+
+## Why credentials matter
+
+FitWave uses session-based authentication. When you log in successfully, the server sets a `JSESSIONID` cookie in the response. Your client must send this cookie with every subsequent request — otherwise the server treats each request as unauthenticated.
+
+Because credentials (cookies) are involved in cross-origin requests, the server sets `allowCredentials: true` in its CORS configuration. Your frontend client must also opt in to sending credentials. Without both sides configured correctly, authenticated requests will fail.
+
+<Warning>
+  If you omit `credentials: 'include'` (fetch) or `withCredentials: true` (axios), the browser will not send the `JSESSIONID` cookie. Every request after login will return a `401 Unauthorized` response.
+</Warning>
+
+## Configuring your HTTP client
+
+<CodeGroup>
+
+```javascript fetch
+// Login request — browser stores the JSESSIONID cookie from the response
+const loginResponse = await fetch('http://localhost:8080/api/auth/user-auth', {
+  method: 'POST',
+  credentials: 'include',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email: 'user@example.com', password: 'secret' }),
+});
+
+// Subsequent authenticated request — cookie is sent automatically
+const classesResponse = await fetch('http://localhost:8080/api/classes', {
+  method: 'GET',
+  credentials: 'include',
+});
+```
+
+```javascript axios
+import axios from 'axios';
+
+// Create a shared axios instance with credentials enabled
+const api = axios.create({
+  baseURL: 'http://localhost:8080',
+  withCredentials: true,
+});
+
+// Login — axios stores the JSESSIONID cookie from the response
+await api.post('/api/auth/user-auth', {
+  email: 'user@example.com',
+  password: 'secret',
+});
+
+// Subsequent authenticated request — cookie is sent automatically
+const { data } = await api.get('/api/classes');
+```
+
+```typescript Angular HttpClient
+import { HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
+
+// In your module, ensure HttpClientModule is imported
+// app.module.ts
+@NgModule({
+  imports: [HttpClientModule],
+})
+export class AppModule {}
+
+// In your service, set withCredentials on every request
+@Injectable({ providedIn: 'root' })
+export class GymClassService {
+  constructor(private http: HttpClient) {}
+
+  getClasses() {
+    return this.http.get('/api/classes', { withCredentials: true });
+  }
+}
+```
+
+</CodeGroup>
+
+<Tip>
+  In Angular, rather than setting `withCredentials: true` on every individual request, use an `HttpInterceptor` to attach it automatically to all outgoing requests.
+</Tip>
+
+## Preflight requests
+
+Browsers automatically send an `OPTIONS` preflight request before certain cross-origin requests (e.g., requests with custom headers or methods other than GET/POST). The FitWave API explicitly allows `OPTIONS` in its CORS configuration, so preflight requests are handled correctly without any extra setup on your end.
+
+## Production deployment
+
+When you deploy to production, update `WebConfig.java` to allow your real frontend origin:
+
+```java
+@Override
+public void addCorsMappings(CorsRegistry registry) {
+    registry.addMapping("/**")
+        .allowedOrigins("https://your-frontend-domain.com") // replace localhost
+        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+        .allowedHeaders("*")
+        .allowCredentials(true);
+}
+```
+
+<Warning>
+  Do not use `allowedOrigins("*")` (wildcard) together with `allowCredentials(true)`. This combination is rejected by browsers as a security violation. You must specify explicit origin URLs when credentials are enabled.
+</Warning>

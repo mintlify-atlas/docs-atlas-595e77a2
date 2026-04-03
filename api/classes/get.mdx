@@ -1,0 +1,79 @@
+---
+title: 'Get gym class'
+description: 'Retrieve a single gym class by its ID.'
+---
+
+## Endpoint
+
+`GET /api/classes/{id}`
+
+## Path parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the gym class to retrieve.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="id" type="number" required>
+  Unique identifier for the gym class.
+</ResponseField>
+
+<ResponseField name="title" type="string" required>
+  The name of the gym class.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  A detailed description of the class. Maximum 1000 characters.
+</ResponseField>
+
+<ResponseField name="difficulty" type="string">
+  The difficulty level of the class. One of `"Beginner"`, `"Intermediate"`, or `"Advanced"`.
+</ResponseField>
+
+<ResponseField name="trainerId" type="number">
+  The ID of the trainer assigned to this class. May be `null` if no trainer is assigned.
+</ResponseField>
+
+<ResponseField name="trainerName" type="string">
+  The full name of the assigned trainer, populated from the trainer record. May be `null` if no trainer is assigned.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET http://localhost:8080/api/classes/1 \
+  -H "Content-Type: application/json" \
+  -b cookie.txt
+```
+
+</CodeGroup>
+
+## Response examples
+
+<CodeGroup>
+
+```json 200 OK
+{
+  "id": 1,
+  "title": "Morning Yoga Flow",
+  "description": "A relaxing vinyasa session to start your day with mindfulness and movement.",
+  "difficulty": "Beginner",
+  "trainerId": 2,
+  "trainerName": "Ana Torres"
+}
+```
+
+```json 500 Internal Server Error
+{
+  "message": "Class not found"
+}
+```
+
+</CodeGroup>
+
+<Warning>
+  If no gym class exists with the given `id`, the server returns a `500 Internal Server Error` with the message `"Class not found"`.
+</Warning>

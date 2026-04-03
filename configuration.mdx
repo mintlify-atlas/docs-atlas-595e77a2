@@ -1,0 +1,91 @@
+---
+title: "Configuration"
+description: "Configure the database connection, JPA behavior, and CORS settings for FitWave Gym API."
+---
+
+FitWave is configured through `src/main/resources/application.properties`. The sections below cover every setting you are likely to change when setting up or integrating the API.
+
+## Database connection
+
+FitWave requires a running PostgreSQL instance. Update these three properties to match your environment.
+
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/fitwave_db?serverTimezone=UTC
+spring.datasource.username=postgres
+spring.datasource.password=root
+spring.datasource.driver-class-name=org.postgresql.Driver
+```
+
+| Property | Default | Description |
+|---|---|---|
+| `spring.datasource.url` | `jdbc:postgresql://localhost:5432/fitwave_db?serverTimezone=UTC` | JDBC connection URL for your PostgreSQL database. |
+| `spring.datasource.username` | `postgres` | Database user with read/write access to `fitwave_db`. |
+| `spring.datasource.password` | `root` | Password for the database user. |
+
+<Warning>
+  The default credentials (`postgres` / `root`) are suitable for local development only. Use environment variables or a secrets manager to inject credentials in staging and production environments.
+</Warning>
+
+## JPA and schema management
+
+These settings control how Hibernate manages the database schema and whether SQL is logged.
+
+```properties
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+```
+
+### `spring.jpa.hibernate.ddl-auto`
+
+Controls how Hibernate handles the database schema on startup.
+
+| Value | Behavior |
+|---|---|
+| `update` | Applies incremental changes to match your entity classes. Existing data is preserved. This is the default. |
+| `create` | Drops and recreates the schema on every startup. All data is lost. |
+| `create-drop` | Creates the schema on startup and drops it when the application shuts down. |
+| `validate` | Validates the schema against your entities but makes no changes. Throws an error if they don't match. |
+| `none` | Does nothing. Use this in production when schema changes are managed separately. |
+
+<Tip>
+  Use `validate` or `none` in production to prevent accidental schema changes. Apply schema migrations with a dedicated tool such as Flyway or Liquibase.
+</Tip>
+
+### `spring.jpa.show-sql`
+
+When set to `true`, Hibernate logs every SQL statement it executes. Set to `false` in production to reduce log noise.
+
+```properties
+spring.jpa.show-sql=false
+```
+
+`spring.jpa.properties.hibernate.format_sql=true` formats the logged SQL across multiple lines for readability. It has no effect when `show-sql` is `false`.
+
+## CORS
+
+FitWave's CORS policy is configured in `WebConfig.java`, not in `application.properties`. By default, the API allows requests from the Angular frontend at `http://localhost:4200`.
+
+Key settings applied in `WebConfig.java`:
+
+- **Allowed origin**: `http://localhost:4200`
+- **Allowed methods**: `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`
+- **Allowed headers**: `*`
+- **`allowCredentials`**: `true`
+
+The `allowCredentials: true` setting is required because FitWave uses session cookies for authentication. Browsers will not send cookies with cross-origin requests unless both the server sets `allowCredentials: true` and the client sets the equivalent option (for example, `withCredentials: true` in Angular's `HttpClient`).
+
+<Warning>
+  When `allowCredentials` is `true`, the allowed origin must be an explicit URL — you cannot use a wildcard (`*`). If you change the origin, update `WebConfig.java` to match.
+</Warning>
+
+To allow additional origins or a different frontend URL, update the `allowedOrigins` value in `WebConfig.java`:
+
+```java
+registry.addMapping("/**")
+    .allowedOrigins("http://localhost:4200", "https://your-frontend.example.com")
+    .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+    .allowedHeaders("*")
+    .allowCredentials(true);
+```

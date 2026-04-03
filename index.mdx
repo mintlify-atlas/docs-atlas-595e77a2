@@ -1,97 +1,51 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "FitWave Gym API"
+description: "A Spring Boot REST API for managing gym trainers, classes, and user authentication."
 ---
 
-## Setting up
+Welcome to the FitWave Gym API documentation. FitWave is a backend REST API built with Spring Boot that powers gym management platforms — enabling you to manage trainers, schedule classes, and handle user accounts with session-based authentication.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get the API running and make your first request in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Authentication" icon="lock" href="/auth/overview">
+    Learn how to register, log in, and manage user sessions.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="API Reference" icon="code" href="/api/auth/register">
+    Explore every endpoint with full request and response details.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Data Model" icon="database" href="/concepts/data-model">
+    Understand the core entities: trainers, classes, and users.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What you can do
 
-Everything you need to create world-class documentation.
+FitWave Gym API provides three primary resource groups:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="Trainers" icon="person-running" href="/api/trainers/list">
+    Create and manage trainer profiles with specialties and bios.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Gym Classes" icon="dumbbell" href="/api/classes/list">
+    Manage class schedules with difficulty levels and trainer assignments.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Users" icon="users" href="/api/users/list">
+    Register users, manage roles, and control account access.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Get started in 3 steps
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Configure your database">
+    Set up a PostgreSQL database and update the connection settings. FitWave uses JPA auto-migration so the schema is created automatically on first run.
+  </Step>
+  <Step title="Start the server">
+    Build and run the Spring Boot application. The API will be available at `http://localhost:8080`.
+  </Step>
+  <Step title="Make your first request">
+    Register a user via `POST /api/auth/user-register`, then start creating trainers and classes.
+  </Step>
+</Steps>

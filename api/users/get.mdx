@@ -1,0 +1,80 @@
+---
+title: 'Get user by email'
+description: 'Returns the account details for a single user identified by their email address.'
+---
+
+## Endpoint
+
+<CodeGroup>
+
+```bash Method and path
+GET /api/user/{email}
+```
+
+</CodeGroup>
+
+## Path parameters
+
+<ParamField path="email" type="string" required>
+  The email address of the user to retrieve. If the address contains an `@` symbol or other special characters, URL-encode it before including it in the path. For example, `jane@example.com` becomes `jane%40example.com`.
+</ParamField>
+
+<Tip>
+  Most HTTP clients (including cURL with `--url`) encode the path automatically. If you are constructing the URL manually, replace `@` with `%40`.
+</Tip>
+
+## Response fields
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the user.
+</ResponseField>
+
+<ResponseField name="firstName" type="string">
+  User's first name.
+</ResponseField>
+
+<ResponseField name="lastName" type="string">
+  User's last name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  User's email address.
+</ResponseField>
+
+<ResponseField name="roles" type="string[]">
+  List of roles assigned to the user. Possible values: `"USER"`, `"ADMIN"`.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string | null">
+  ISO-8601 timestamp of when the account was created.
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string | null">
+  ISO-8601 timestamp of the most recent update to the account.
+</ResponseField>
+
+<ResponseField name="enabled" type="boolean">
+  Whether the user account is active. Disabled users (`false`) cannot log in.
+</ResponseField>
+
+## Example
+
+```bash cURL
+curl -X GET http://localhost:8080/api/user/jane%40example.com \
+  -b cookie.txt
+```
+
+## Response example
+
+```json 200 OK
+{
+  "id": 1,
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane@example.com",
+  "roles": ["USER"],
+  "createdAt": "2024-01-15T10:30:00",
+  "updatedAt": "2024-01-20T08:15:00",
+  "enabled": true
+}
+```

@@ -1,0 +1,135 @@
+---
+title: "Register a user"
+description: "Create a new FitWave account by sending user details to POST /api/auth/user-register."
+---
+
+Use this endpoint to create a new user account. On success, the server saves the user, starts a session, and returns the new user's profile.
+
+**Endpoint:** `POST /api/auth/user-register`
+
+<Note>
+  A session is created automatically on successful registration. The response includes a `Set-Cookie: JSESSIONID` header — you do not need to call the login endpoint separately after registering.
+</Note>
+
+## Request body
+
+<ParamField body="firstName" type="string" required>
+  The user's first name.
+</ParamField>
+
+<ParamField body="lastName" type="string" required>
+  The user's last name.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  The user's email address. Must be unique across all accounts.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The user's password. Stored as a BCrypt hash (strength 10) — never stored in plain text.
+</ParamField>
+
+<ParamField body="roles" type="string[]" required>
+  One or more roles to assign to the user. Valid values are `"USER"` and `"ADMIN"`. At least one role is required.
+</ParamField>
+
+### Example request body
+
+```json
+{
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane.doe@example.com",
+  "password": "s3cur3P@ssw0rd",
+  "roles": ["USER"]
+}
+```
+
+## cURL example
+
+```bash
+curl -X POST http://localhost:8080/api/auth/user-register \
+  -H "Content-Type: application/json" \
+  -c cookie.txt \
+  -d '{
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "email": "jane.doe@example.com",
+    "password": "s3cur3P@ssw0rd",
+    "roles": ["USER"]
+  }'
+```
+
+The `-c cookie.txt` flag saves the returned `JSESSIONID` cookie to a file so you can use it in subsequent requests.
+
+## Success response
+
+**Status: `200 OK`**
+
+<ResponseField name="id" type="integer">
+  The unique identifier assigned to the new user.
+</ResponseField>
+
+<ResponseField name="firstName" type="string">
+  The user's first name.
+</ResponseField>
+
+<ResponseField name="lastName" type="string">
+  The user's last name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's email address.
+</ResponseField>
+
+<ResponseField name="roles" type="string[]">
+  The roles assigned to the user.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string | null">
+  ISO 8601 timestamp of when the account was created. May be `null` immediately after registration.
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string | null">
+  ISO 8601 timestamp of the most recent update to the account. May be `null` immediately after registration.
+</ResponseField>
+
+<ResponseField name="enabled" type="boolean">
+  Whether the account is active and permitted to log in.
+</ResponseField>
+
+### Example success response
+
+```json
+{
+  "id": 42,
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane.doe@example.com",
+  "roles": ["USER"],
+  "createdAt": null,
+  "updatedAt": null,
+  "enabled": true
+}
+```
+
+## Error responses
+
+| Status | Cause                                                               |
+| ------ | ------------------------------------------------------------------- |
+| `400`  | The email address is already registered to an existing account.     |
+| `400`  | One or more values in the `roles` array are not `USER` or `ADMIN`.  |
+
+### Example error — email already exists
+
+```
+Email already exists
+```
+
+### Example error — invalid role
+
+The error message will contain the exception message from the invalid role string, e.g.:
+
+```
+No enum constant com.app.fitwaveb.userauth.shared.entity.enums.Role.SUPERUSER
+```

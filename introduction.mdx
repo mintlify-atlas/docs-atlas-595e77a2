@@ -1,0 +1,42 @@
+---
+title: "Introduction"
+description: "FitWave Gym API is a Spring Boot REST API for managing gym trainers, classes, and user accounts."
+---
+
+FitWave Gym API is a backend service built with Spring Boot 4 and Java 21. It provides a complete set of REST endpoints for gym management platforms — handling authentication, trainer profiles, class scheduling, and user administration over a PostgreSQL database.
+
+## Key features
+
+- **Session-based authentication** — Users authenticate via login and receive a server-managed session cookie. Passwords are hashed with BCrypt.
+- **Role-based user accounts** — Two roles (`USER` and `ADMIN`) can be assigned to accounts at registration time.
+- **Trainer management** — Full CRUD for trainer profiles, including name, specialty, and biography.
+- **Gym class management** — Full CRUD for gym classes with support for `Beginner`, `Intermediate`, and `Advanced` difficulty levels, plus trainer assignment.
+- **User management** — Register users, retrieve accounts, and disable access via admin-only endpoints.
+- **PostgreSQL persistence** — Data is stored in a PostgreSQL database with JPA/Hibernate handling schema management.
+
+## Resource domains
+
+FitWave is organized into three resource domains, each with its own set of endpoints.
+
+| Domain | Base path | Description |
+|---|---|---|
+| Auth | `/api/auth/*` | Registration, login, session, and logout |
+| Gym | `/api/classes/*`, `/api/trainers/*` | Trainer and class management |
+| Users | `/api/user/*` | User account retrieval and administration |
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Run the API locally and make your first request in minutes.
+  </Card>
+  <Card title="Authentication" icon="lock" href="/auth/overview">
+    Understand how session-based auth and roles work.
+  </Card>
+  <Card title="Trainers API" icon="person-running" href="/api/trainers/list">
+    Explore trainer endpoints and response shapes.
+  </Card>
+  <Card title="Classes API" icon="dumbbell" href="/api/classes/list">
+    Manage gym classes with difficulty levels and assignments.
+  </Card>
+</CardGroup>

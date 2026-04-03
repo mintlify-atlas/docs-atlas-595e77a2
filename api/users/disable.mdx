@@ -1,0 +1,84 @@
+---
+title: 'Toggle user status'
+description: "Toggles a user's account between enabled and disabled states."
+---
+
+## Endpoint
+
+<CodeGroup>
+
+```bash Method and path
+PUT /api/user/disable-user/{email}
+```
+
+</CodeGroup>
+
+## How toggling works
+
+This endpoint toggles the account's `enabled` state: if the account is currently enabled, it is disabled; if it is currently disabled, it is re-enabled. Disabled accounts cannot log in — a `403 Forbidden` response is returned on any login attempt.
+
+<Note>
+  Despite the endpoint name (`disable-user`), this endpoint toggles the `enabled` field in both directions. Call it again on a disabled user to re-enable their account.
+</Note>
+
+## Path parameters
+
+<ParamField path="email" type="string" required>
+  The email address of the user to disable. URL-encode the value if it contains special characters — for example, `jane@example.com` becomes `jane%40example.com`.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="userId" type="integer">
+  Unique identifier for the user.
+</ResponseField>
+
+<ResponseField name="firstName" type="string">
+  User's first name.
+</ResponseField>
+
+<ResponseField name="lastName" type="string">
+  User's last name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  User's email address.
+</ResponseField>
+
+<ResponseField name="roles" type="string[]">
+  List of roles assigned to the user. Values are `"USER"` or `"ADMIN"`.
+</ResponseField>
+
+<ResponseField name="creationDate" type="string">
+  ISO-8601 timestamp of when the account was created.
+</ResponseField>
+
+<ResponseField name="lastUpdateDate" type="string">
+  ISO-8601 timestamp updated to the current time by this operation.
+</ResponseField>
+
+<ResponseField name="enabled" type="boolean">
+  The account's `enabled` state after the toggle. `false` if the account was just disabled, `true` if it was just re-enabled.
+</ResponseField>
+
+## Example
+
+```bash cURL
+curl -X PUT http://localhost:8080/api/user/disable-user/jane%40example.com \
+  -b cookie.txt
+```
+
+## Response example
+
+```json 200 OK
+{
+  "userId": 1,
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane@example.com",
+  "roles": ["USER"],
+  "creationDate": "2024-01-15T10:30:00",
+  "lastUpdateDate": "2024-03-10T14:22:00",
+  "enabled": false
+}
+```

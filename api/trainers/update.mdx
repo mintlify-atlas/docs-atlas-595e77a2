@@ -1,0 +1,86 @@
+---
+title: 'Update trainer'
+description: 'Update an existing trainer record by their ID.'
+---
+
+`PUT /api/trainers/{id}`
+
+Replaces the `name`, `specialty`, and `bio` fields of an existing trainer. You must supply all fields you want to retain — any field omitted from the request body will be overwritten with `null`.
+
+<Warning>
+  If no trainer exists with the specified ID, the server returns a `500` error. Verify that the ID is correct before calling this endpoint.
+</Warning>
+
+## Path parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the trainer to update.
+</ParamField>
+
+## Body parameters
+
+<ParamField body="name" type="string" required>
+  Full name of the trainer.
+</ParamField>
+
+<ParamField body="specialty" type="string">
+  The trainer's area of expertise (e.g., "Strength Training", "Yoga").
+</ParamField>
+
+<ParamField body="bio" type="string">
+  A longer description of the trainer's background and experience.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="id" type="number" required>
+  Unique identifier of the updated trainer.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Full name of the trainer.
+</ResponseField>
+
+<ResponseField name="specialty" type="string">
+  The trainer's area of expertise.
+</ResponseField>
+
+<ResponseField name="bio" type="string">
+  A longer description of the trainer's background and experience.
+</ResponseField>
+
+## Example
+
+```bash cURL
+curl -X PUT http://localhost:8080/api/trainers/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Carlos Mendez",
+    "specialty": "Powerlifting",
+    "bio": "Certified personal trainer with 10 years of experience in powerlifting and Olympic weightlifting."
+  }'
+```
+
+## Response examples
+
+<CodeGroup>
+
+```json 200 OK
+{
+  "id": 1,
+  "name": "Carlos Mendez",
+  "specialty": "Powerlifting",
+  "bio": "Certified personal trainer with 10 years of experience in powerlifting and Olympic weightlifting."
+}
+```
+
+```json 500 Not found
+{
+  "timestamp": "2026-04-03T10:00:00.000+00:00",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "Trainer not found"
+}
+```
+
+</CodeGroup>

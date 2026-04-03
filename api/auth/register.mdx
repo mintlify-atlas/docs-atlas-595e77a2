@@ -1,0 +1,118 @@
+---
+title: "Register user"
+description: "Create a new user account"
+---
+
+<Badge color="blue" size="md" shape="rounded">POST</Badge> `/api/auth/user-register`
+
+Create a new user account. On success, a new HTTP session is created and the user is authenticated.
+
+## Request body
+
+<ParamField body="firstName" type="string" required>
+  The user's first name.
+</ParamField>
+
+<ParamField body="lastName" type="string" required>
+  The user's last name.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  The user's email address. Must be unique across all accounts.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The user's password. Stored as a BCrypt hash — never stored in plain text.
+</ParamField>
+
+<ParamField body="roles" type="string[]" required>
+  A list of roles to assign to the user. Valid values are `"USER"` and `"ADMIN"`.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="id" type="number">
+  The unique identifier for the newly created user.
+</ResponseField>
+
+<ResponseField name="firstName" type="string">
+  The user's first name.
+</ResponseField>
+
+<ResponseField name="lastName" type="string">
+  The user's last name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's email address.
+</ResponseField>
+
+<ResponseField name="roles" type="string[]">
+  The roles assigned to the user.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string | null">
+  The date the account was created. May be `null` immediately after registration.
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string | null">
+  The date the account was last updated. May be `null` immediately after registration.
+</ResponseField>
+
+<ResponseField name="enabled" type="boolean">
+  Whether the user account is active.
+</ResponseField>
+
+## Session behavior
+
+<Note>
+  A new HTTP session is created on successful registration. Subsequent requests that require authentication must include the `JSESSIONID` cookie returned by this endpoint.
+</Note>
+
+## Examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST http://localhost:8080/api/auth/user-register \
+  -H "Content-Type: application/json" \
+  -c cookie.txt \
+  -d '{
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "email": "jane@example.com",
+    "password": "s3cur3P@ssword",
+    "roles": ["USER"]
+  }'
+```
+
+</CodeGroup>
+
+### Success response
+
+```json 200 OK
+{
+  "id": 1,
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane@example.com",
+  "roles": ["USER"],
+  "createdAt": null,
+  "updatedAt": null,
+  "enabled": true
+}
+```
+
+### Error responses
+
+```json 400 Bad Request — email already exists
+{
+  "error": "Email already exists"
+}
+```
+
+```json 400 Bad Request — invalid role
+{
+  "error": "Invalid role: SUPERUSER"
+}
+```

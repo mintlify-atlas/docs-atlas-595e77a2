@@ -1,0 +1,123 @@
+---
+title: "Managing sessions"
+description: "Check your active session with GET /api/auth/me and end it with POST /api/auth/logout."
+---
+
+After you log in or register, the server maintains an HTTP session identified by the `JSESSIONID` cookie. Two endpoints let you inspect and end that session.
+
+<Tip>
+  Browsers handle the `JSESSIONID` cookie automatically. If you are using a command-line HTTP client or a server-side application, you need to persist and resend the cookie jar manually (see examples below).
+</Tip>
+
+## Check the current session
+
+Use this endpoint to verify that your session is still valid and retrieve your user profile without re-authenticating.
+
+**Endpoint:** `GET /api/auth/me`
+
+### cURL example
+
+```bash
+curl -X GET http://localhost:8080/api/auth/me \
+  -b cookie.txt
+```
+
+The `-b cookie.txt` flag reads the saved `JSESSIONID` cookie and includes it in the request header.
+
+### Success response
+
+**Status: `200 OK`**
+
+Returns your user profile if the session is active.
+
+<ResponseField name="id" type="integer">
+  The user's unique identifier.
+</ResponseField>
+
+<ResponseField name="firstName" type="string">
+  The user's first name.
+</ResponseField>
+
+<ResponseField name="lastName" type="string">
+  The user's last name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's email address.
+</ResponseField>
+
+<ResponseField name="roles" type="string[]">
+  The roles assigned to the user.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string | null">
+  ISO 8601 timestamp of account creation.
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string | null">
+  ISO 8601 timestamp of the last account update.
+</ResponseField>
+
+<ResponseField name="enabled" type="boolean">
+  Whether the account is currently active.
+</ResponseField>
+
+```json
+{
+  "id": 42,
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane.doe@example.com",
+  "roles": ["USER"],
+  "createdAt": "2026-04-03T10:15:00",
+  "updatedAt": "2026-04-03T10:15:00",
+  "enabled": true
+}
+```
+
+### Error response
+
+| Status | Cause                                                                              |
+| ------ | ---------------------------------------------------------------------------------- |
+| `401`  | No active session found. The cookie is missing, expired, or already invalidated.   |
+
+A `401` from `/api/auth/me` means you need to [log in again](/auth/login) to obtain a fresh session.
+
+---
+
+## Log out
+
+Use this endpoint to invalidate the current session. After calling this endpoint, the `JSESSIONID` cookie is no longer valid and any subsequent authenticated request will return `401`.
+
+**Endpoint:** `POST /api/auth/logout`
+
+### cURL example
+
+```bash
+curl -X POST http://localhost:8080/api/auth/logout \
+  -b cookie.txt
+```
+
+### Success response
+
+**Status: `200 OK`**
+
+The session has been invalidated. You can safely delete the local cookie file.
+
+```bash
+# Delete the saved cookie after logging out
+rm cookie.txt
+```
+
+---
+
+## Browser vs. programmatic clients
+
+<CardGroup cols={2}>
+  <Card title="Browsers" icon="globe">
+    Browsers store and send the `JSESSIONID` cookie automatically for same-origin requests. For cross-origin requests (e.g. a frontend on `localhost:4200` calling an API on `localhost:8080`), you must set `credentials: "include"` in fetch or `withCredentials: true` in axios. See the [authentication overview](/auth/overview) for details.
+  </Card>
+  <Card title="HTTP clients and scripts" icon="terminal">
+    Command-line tools like cURL and programmatic HTTP clients do not persist cookies between requests by default. Use `-c cookie.txt` to save cookies after login and `-b cookie.txt` to send them on subsequent requests. In code, use a cookie jar (e.g. `requests.Session()` in Python or a `CookieJar` in Java).
+  </Card>
+</CardGroup>

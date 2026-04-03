@@ -1,0 +1,45 @@
+---
+title: "Log out"
+description: "Invalidate the current session"
+---
+
+<Badge color="blue" size="md" shape="rounded">POST</Badge> `/api/auth/logout`
+
+Invalidates the current session. After calling this endpoint, the `JSESSIONID` cookie is no longer valid and any subsequent authenticated requests will return `401 Unauthorized`.
+
+## Authentication
+
+<Info>
+  This endpoint requires an active session. Include the `JSESSIONID` cookie obtained from [logging in](/api/auth/login) or [registering](/api/auth/register).
+</Info>
+
+## Session behavior
+
+<Warning>
+  The current session is permanently invalidated on success. You must log in again to obtain a new session.
+</Warning>
+
+## Examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST http://localhost:8080/api/auth/logout \
+  -b cookie.txt
+```
+
+</CodeGroup>
+
+### Success response
+
+```json 200 OK — empty body
+
+```
+
+### Error responses
+
+```json 401 Unauthorized — no active session
+{
+  "error": "Unauthorized"
+}
+```

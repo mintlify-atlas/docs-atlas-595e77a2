@@ -1,0 +1,102 @@
+---
+title: 'Create gym class'
+description: 'Create a new gym class.'
+---
+
+## Endpoint
+
+`POST /api/classes`
+
+## Request body
+
+<ParamField body="title" type="string" required>
+  The name of the gym class. Cannot be null or empty.
+</ParamField>
+
+<ParamField body="description" type="string">
+  A detailed description of the class. Maximum 1000 characters.
+</ParamField>
+
+<ParamField body="difficulty" type="string">
+  The difficulty level of the class. Must be one of `"Beginner"`, `"Intermediate"`, or `"Advanced"`.
+</ParamField>
+
+<ParamField body="trainerId" type="number">
+  The ID of the trainer to assign to this class. If `null` or if the referenced trainer does not exist, the class is created without a trainer.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="id" type="number" required>
+  The auto-generated unique identifier for the newly created gym class.
+</ResponseField>
+
+<ResponseField name="title" type="string" required>
+  The name of the gym class.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  A detailed description of the class.
+</ResponseField>
+
+<ResponseField name="difficulty" type="string">
+  The difficulty level of the class.
+</ResponseField>
+
+<ResponseField name="trainerId" type="number">
+  The ID of the assigned trainer. `null` if no trainer was found or provided.
+</ResponseField>
+
+<ResponseField name="trainerName" type="string">
+  The full name of the assigned trainer, populated from the trainer record. `null` if no trainer is assigned.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST http://localhost:8080/api/classes \
+  -H "Content-Type: application/json" \
+  -b cookie.txt \
+  -d '{
+    "title": "Morning Yoga Flow",
+    "description": "A relaxing vinyasa session to start your day.",
+    "difficulty": "Beginner",
+    "trainerId": 2
+  }'
+```
+
+</CodeGroup>
+
+## Response examples
+
+<CodeGroup>
+
+```json 201 Created
+{
+  "id": 3,
+  "title": "Morning Yoga Flow",
+  "description": "A relaxing vinyasa session to start your day.",
+  "difficulty": "Beginner",
+  "trainerId": 2,
+  "trainerName": "Ana Torres"
+}
+```
+
+```json 201 Created (no trainer)
+{
+  "id": 4,
+  "title": "Open Gym Session",
+  "description": "Unstructured training time. Use any equipment available.",
+  "difficulty": "Intermediate",
+  "trainerId": null,
+  "trainerName": null
+}
+```
+
+</CodeGroup>
+
+<Info>
+  If you provide a `trainerId` that does not exist in the database, the class is still created successfully — the trainer fields will be `null` in the response.
+</Info>

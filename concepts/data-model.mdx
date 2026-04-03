@@ -1,0 +1,167 @@
+---
+title: "Data model"
+description: "The three core entities in the FitWave API: GymClass, Trainer, and User — what they represent and what fields the API returns for each."
+---
+
+The FitWave API is built around three entities: **GymClass**, **Trainer**, and **User**. This page describes each entity's structure as it appears in API responses, using the DTO (Data Transfer Object) shapes the API actually returns.
+
+## GymClass
+
+A `GymClass` represents a scheduled fitness class offered by the gym. Every class belongs to exactly one trainer.
+
+<ResponseField name="id" type="integer" required>
+  Auto-generated primary key for the gym class.
+</ResponseField>
+
+<ResponseField name="title" type="string" required>
+  The display name of the class (e.g., `"Morning Yoga"`, `"HIIT Bootcamp"`).
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  A longer description of the class. Up to 1000 characters.
+</ResponseField>
+
+<ResponseField name="difficulty" type="string">
+  The difficulty level of the class. One of: `"Beginner"`, `"Intermediate"`, or `"Advanced"`.
+</ResponseField>
+
+<ResponseField name="trainerId" type="integer">
+  The ID of the trainer who leads this class.
+</ResponseField>
+
+<ResponseField name="trainerName" type="string">
+  The display name of the trainer who leads this class.
+</ResponseField>
+
+**Example response**
+
+```json
+{
+  "id": 1,
+  "title": "Morning Yoga",
+  "description": "A gentle flow to start your day. Suitable for all levels looking to build flexibility.",
+  "difficulty": "Beginner",
+  "trainerId": 3,
+  "trainerName": "Sofia Reyes"
+}
+```
+
+## Trainer
+
+A `Trainer` represents a gym instructor. Trainers are linked to gym classes, but a trainer's list of classes is not included in API responses to prevent circular references.
+
+<ResponseField name="id" type="integer" required>
+  Auto-generated primary key for the trainer.
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  The trainer's full name.
+</ResponseField>
+
+<ResponseField name="specialty" type="string">
+  The trainer's area of expertise (e.g., `"Pilates"`, `"Strength & Conditioning"`).
+</ResponseField>
+
+<ResponseField name="bio" type="string">
+  A free-form biography for the trainer. Stored as a TEXT column with no enforced length limit.
+</ResponseField>
+
+<Note>
+  The trainer's list of associated gym classes is intentionally excluded from API responses. To retrieve the classes for a given trainer, query the gym classes endpoint and filter by `trainerId`.
+</Note>
+
+**Example response**
+
+```json
+{
+  "id": 3,
+  "name": "Sofia Reyes",
+  "specialty": "Yoga & Mindfulness",
+  "bio": "Sofia has 10 years of experience teaching yoga across Europe and Latin America. She specializes in Vinyasa and restorative flow."
+}
+```
+
+## User
+
+A `User` represents a registered gym member or administrator. Passwords are stored as BCrypt hashes and are never included in any API response.
+
+<ResponseField name="id" type="integer">
+  Auto-generated primary key for the user. Note: this field is `null` in list (`GET /api/user`) responses; use `GET /api/user/{email}` to retrieve a specific user with their `id`.
+</ResponseField>
+
+<ResponseField name="firstName" type="string">
+  The user's first name.
+</ResponseField>
+
+<ResponseField name="lastName" type="string">
+  The user's last name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's email address. Unique across all accounts.
+</ResponseField>
+
+<ResponseField name="roles" type="string[]">
+  The roles assigned to this user. Each entry is either `"USER"` or `"ADMIN"`. See [User roles](/concepts/roles) for details.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string | null">
+  ISO 8601 timestamp of when the account was created.
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string | null">
+  ISO 8601 timestamp of the most recent update to the account.
+</ResponseField>
+
+<ResponseField name="enabled" type="boolean">
+  Whether the account is active. Disabled accounts cannot authenticate.
+</ResponseField>
+
+<Warning>
+  Passwords are stored using BCrypt hashing and are never returned in any response. Do not attempt to store or transmit plaintext passwords.
+</Warning>
+
+**Example response**
+
+```json
+{
+  "id": 42,
+  "firstName": "Jordan",
+  "lastName": "Patel",
+  "email": "jordan.patel@example.com",
+  "roles": ["USER"],
+  "createdAt": "2026-01-15T09:23:00",
+  "updatedAt": "2026-03-10T14:05:00",
+  "enabled": true
+}
+```
+
+## Entity relationships
+
+A `GymClass` has a many-to-one relationship with `Trainer`: many classes can be led by the same trainer, but each class has exactly one trainer.
+
+```mermaid
+erDiagram
+    TRAINER {
+        integer id
+        string name
+        string specialty
+        string bio
+    }
+    GYM_CLASS {
+        integer id
+        string title
+        string description
+        string difficulty
+        integer trainer_id
+    }
+    USER {
+        integer userId
+        string firstName
+        string lastName
+        string email
+        boolean enabled
+    }
+
+    TRAINER ||--o{ GYM_CLASS : "leads"
+```

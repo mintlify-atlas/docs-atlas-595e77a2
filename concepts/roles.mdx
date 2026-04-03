@@ -1,0 +1,96 @@
+---
+title: "User roles"
+description: "How roles work in FitWave: the USER and ADMIN roles, how to assign them at registration, and what each role can access."
+---
+
+FitWave uses a simple two-role model. Every account has one or more roles that determine what the account can do. Roles are assigned when the account is created and are stored as part of the user record.
+
+## Available roles
+
+<CardGroup cols={2}>
+  <Card title="USER" icon="dumbbell">
+    The standard gym member role. Assigned to regular gym member accounts.
+  </Card>
+  <Card title="ADMIN" icon="shield">
+    The administrator role. Assigned to gym administrator accounts.
+  </Card>
+</CardGroup>
+
+## Assigning roles at registration
+
+You assign roles when creating an account by including a `roles` array in the registration request body. Pass one or more role strings: `"USER"`, `"ADMIN"`, or both.
+
+<Tabs>
+  <Tab title="Standard member">
+    Register a standard gym member with the `USER` role:
+
+    ```json
+    {
+      "firstName": "Jordan",
+      "lastName": "Patel",
+      "email": "jordan.patel@example.com",
+      "password": "securePassword123",
+      "roles": ["USER"]
+    }
+    ```
+  </Tab>
+  <Tab title="Admin account">
+    Register an administrator with the `ADMIN` role:
+
+    ```json
+    {
+      "firstName": "Admin",
+      "lastName": "Smith",
+      "email": "admin.smith@example.com",
+      "password": "securePassword123",
+      "roles": ["ADMIN"]
+    }
+    ```
+  </Tab>
+  <Tab title="Both roles">
+    Assign both roles to a single account:
+
+    ```json
+    {
+      "firstName": "Alex",
+      "lastName": "Rivera",
+      "email": "alex.rivera@example.com",
+      "password": "securePassword123",
+      "roles": ["USER", "ADMIN"]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  Role validation is enforced server-side. If you pass an unrecognized role string (e.g., `"SUPERUSER"` or `"MODERATOR"`), the API returns a `400 Bad Request` error. Only `"USER"` and `"ADMIN"` are valid values.
+</Warning>
+
+## Roles in API responses
+
+When you retrieve a user, the `roles` field contains the list of role strings assigned to that account:
+
+```json
+{
+  "id": 42,
+  "firstName": "Jordan",
+  "lastName": "Patel",
+  "email": "jordan.patel@example.com",
+  "roles": ["USER"],
+  "createdAt": "2026-01-15T09:23:00",
+  "updatedAt": "2026-03-10T14:05:00",
+  "enabled": true
+}
+```
+
+## User management endpoints
+
+The `/api/user/*` endpoints provide user administration capabilities:
+
+- List all registered users — `GET /api/user`
+- Look up a specific user by email — `GET /api/user/{email}`
+- Toggle a user account's enabled state — `PUT /api/user/disable-user/{email}`
+
+<Info>
+  Roles are stored in the user record and returned in API responses. They can be used by your application layer to implement access control logic.
+</Info>

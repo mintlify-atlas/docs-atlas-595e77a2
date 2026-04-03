@@ -1,0 +1,136 @@
+---
+title: "Log in"
+description: "Authenticate an existing FitWave account with POST /api/auth/user-auth and receive a session cookie."
+---
+
+Use this endpoint to authenticate with an existing account. On success, the server invalidates any existing session, creates a new one, and returns your user profile.
+
+**Endpoint:** `POST /api/auth/user-auth`
+
+<Note>
+  If you already have an active session when you call this endpoint, it is invalidated before the new session is created. This prevents session fixation attacks.
+</Note>
+
+## Request body
+
+<ParamField body="email" type="string" required>
+  The email address associated with your account.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Your account password. The server compares this against the stored BCrypt hash.
+</ParamField>
+
+### Example request body
+
+```json
+{
+  "email": "jane.doe@example.com",
+  "password": "s3cur3P@ssw0rd"
+}
+```
+
+## cURL example
+
+```bash
+curl -X POST http://localhost:8080/api/auth/user-auth \
+  -H "Content-Type: application/json" \
+  -c cookie.txt \
+  -d '{
+    "email": "jane.doe@example.com",
+    "password": "s3cur3P@ssw0rd"
+  }'
+```
+
+The `-c cookie.txt` flag saves the `JSESSIONID` cookie returned in the response. Pass `-b cookie.txt` on subsequent requests to send it back to the server.
+
+## Success response
+
+**Status: `200 OK`**
+
+The response body is the authenticated user's profile.
+
+<ResponseField name="id" type="integer">
+  The user's unique identifier.
+</ResponseField>
+
+<ResponseField name="firstName" type="string">
+  The user's first name.
+</ResponseField>
+
+<ResponseField name="lastName" type="string">
+  The user's last name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's email address.
+</ResponseField>
+
+<ResponseField name="roles" type="string[]">
+  The roles assigned to the user, e.g. `["USER"]` or `["ADMIN"]`.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string | null">
+  ISO 8601 timestamp of when the account was created.
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string | null">
+  ISO 8601 timestamp of the most recent update to the account.
+</ResponseField>
+
+<ResponseField name="enabled" type="boolean">
+  Whether the account is currently active.
+</ResponseField>
+
+### Example success response
+
+```json
+{
+  "id": 42,
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane.doe@example.com",
+  "roles": ["USER"],
+  "createdAt": "2026-04-03T10:15:00",
+  "updatedAt": "2026-04-03T10:15:00",
+  "enabled": true
+}
+```
+
+## Error responses
+
+| Status | Cause                                                              |
+| ------ | ------------------------------------------------------------------ |
+| `404`  | No account exists for the provided email address.                  |
+| `403`  | The account exists but has been disabled by an administrator.      |
+| `400`  | The password does not match the stored hash for this account.      |
+
+### Example error — user not found
+
+```json
+{
+  "status": 404,
+  "error": "Not Found",
+  "message": "User not found"
+}
+```
+
+### Example error — account disabled
+
+```json
+{
+  "status": 403,
+  "error": "Forbidden",
+  "message": "Account is disabled"
+}
+```
+
+### Example error — wrong password
+
+```json
+{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Invalid password"
+}
+```
